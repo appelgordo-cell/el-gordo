@@ -1,0 +1,47 @@
+{
+  "expo": {
+    "name": "EL GORDO",
+    "slug": "el-gordo",
+    "version": "1.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "scheme": "elgordo",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.elgordo.app"
+    },
+    "android": {
+      "package": "com.elgordo.app",
+      "softwareKeyboardLayoutMode": "resize",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#1d2230"
+      },
+      "googleServicesFile": "./google-services.json"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-font",
+      "expo-notifications",
+      "@react-native-community/datetimepicker",
+      "expo-web-browser",
+      "expo-video"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "60c1f4b1-bcca-491f-b132-939c1424f2d2"
+      }
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/60c1f4b1-bcca-491f-b132-939c1424f2d2"
+    }
+  }
+}

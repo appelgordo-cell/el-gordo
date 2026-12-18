@@ -1,0 +1,28 @@
+# Dependencias y caché (EAS los instala solo)
+node_modules/
+.expo/
+.expo-shared/
+dist/
+web-build/
+
+# Builds locales / APKs viejas
+*.apk
+*.aab
+*.ipa
+android/app/build/
+android/.gradle/
+ios/Pods/
+
+# Git y logs
+.git/
+*.log
+npm-debug.*
+yarn-error.*
+
+# Archivos viejos o temporales que ya no usás en la intro
+# (borrá las líneas de los que SÍ uses en tu código)
+
+
+# SQL / documentación local
+supabase/
+*.md

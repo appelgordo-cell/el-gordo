@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "755165894934",
+    "project_id": "el-gordo-d200e",
+    "storage_bucket": "el-gordo-d200e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:755165894934:android:f61f3e93cc2bb128925837",
+        "android_client_info": {
+          "package_name": "com.elgordo.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCwm3131tz_irCiMIfOeliwcfaOSAVcK8A"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
