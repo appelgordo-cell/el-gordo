@@ -23,6 +23,8 @@ import Futbol from "./src/screens/Futbol";
 import Gastos from "./src/screens/Gastos";
 import Avisos from "./src/screens/Avisos";
 import Predios from "./src/screens/Predios";
+import Truco from "./src/screens/Truco";
+import Fantasy from "./src/screens/Fantasy";
 import Acceso from "./src/screens/Acceso";
 import Festivo, { AmbienteFestivo, FranjaFestiva } from "./src/festivos";
 import { useAvisos, quitarPush } from "./src/notificaciones";
@@ -39,15 +41,19 @@ const SECCIONES = [
   { k: "juegos", t: "Juegos", i: "🎮", C: Juegos },
   { k: "torneos", t: "Torneos", i: "🏟️", C: Torneos },
   { k: "futbol", t: "Fútbol", i: "⚽", C: Futbol },
+  { k: "fantasy", t: "Fantasy", i: "🏴󠁧󠁢󠁥󠁮󠁧󠁿", C: Fantasy },
   { k: "avisos", t: "Avisos", i: "🔔", C: Avisos },
   { k: "eventos", t: "Eventos", i: "📅", C: Eventos },
   { k: "viajes", t: "Viajes", i: "✈️", C: Viajes },
   { k: "records", t: "Records", i: "🏆", C: Records },
   { k: "predios", t: "Predios", i: "📍", C: Predios },
-  { k: "bazas", t: "Bazas", i: "🃏", C: Bazas },
+
   { k: "gordies", t: "Les Gordies", i: "🥇", C: Gordies },
+  { k: "bazas", t: "Bazas", i: "🎴", C: Bazas },
+  { k: "truco", t: "Anotador Truco", i: "🃏", C: Truco },
   { k: "links", t: "Links útiles", i: "🔗", C: Links },
 ];
+
 
 const PANEL = Math.min(Dimensions.get("window").width * 0.78, 300);
 

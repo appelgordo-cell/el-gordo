@@ -16,7 +16,7 @@ export const PALABRAS = [
   "OASIS", "OBRAS", "ODIAR", "OLIVA", "ONCES", "ORDEN", "OREJA", "OVNIS",
   "PALCO", "PALMA", "PALOS", "PANAL", "PAPEL", "PARAR", "PARED", "PARES",
   "PARTE", "PASEO", "PASOS", "PASTA", "PATAS", "PATIO", "PAUSA", "PECES",
-  "PEDIR", "PElea", "PELOS", "PENAS", "PERAS", "PERRO", "PESCA", "PESOS",
+  "PEDIR", "PELEA", "PELOS", "PENAS", "PERAS", "PERRO", "PESCA", "PESOS",
   "PIANO", "PICOS", "PIEDR", "PILAS", "PINOS", "PISTA", "PLACA", "PLANO",
   "PLATA", "PLATO", "PLAYA", "PLAZA", "PLOMO", "POBRE", "PODER", "POEMA",
   "POLVO", "POMOS", "PONER", "PORTE", "POSTE", "POTRO", "PRADO", "PREMIO",
@@ -31,5 +31,5 @@ export const PALABRAS = [
   "SESGO", "SIDRA", "SIENA", "SIGLO", "SIGNO", "SILLA", "SIMIO", "SITIO",
   "SOBRA", "SOCIO", "SODIO", "SOLAR", "SOLER", "SOLOS", "SOMOS", "SONAR",
   "SOOPA", "SOPLO", "SOPAS", "SORDO", "SUBIR", "SUCIO", "SUDOR", "SUELO",
-  "SUENA", "SUENO", "SUerte", "SUJET", "SUMAR", "SUPER", "SURCO", "SUSTO",
+  "SUENA", "SUENO", "SUERTE", "SUJET", "SUMAR", "SUPER", "SURCO", "SUSTO",
 ].filter((w) => w.trim().length === 5);

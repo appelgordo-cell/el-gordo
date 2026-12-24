@@ -115,6 +115,7 @@ export function Perfil({ m, onClose, onSaved, esMio, editarYa }) {
   const [premios, setPremios] = useState([]);
   const [insS, setInsS] = useState(null);
   const [futStats, setFutStats] = useState([]);
+  const [fantasyWins, setFantasyWins] = useState(0);
 
   // Easter egg: 3 toques seguidos a la foto de BAUEBO hacen aparecer el huevo con la pista
   const [huevo, setHuevo] = useState(false);
@@ -141,13 +142,26 @@ export function Perfil({ m, onClose, onSaved, esMio, editarYa }) {
   useEffect(() => {
     supabase.from("insignias_stats").select("*").eq("member_id", m.id).maybeSingle().then(({ data }) => setInsS(data || null));
     supabase.from("futbol_stats").select("*").eq("member_id", m.id).then(({ data }) => setFutStats(data || []));
-  }, [m.id]);
+    supabase.from("fantasy_champions").select("campeon").then(({ data }) => {
+      const target = sinInv(m.apodo || "").trim().toLowerCase();
+      const count = (data || []).filter(
+        (row) => sinInv(row.campeon || "").trim().toLowerCase() === target
+      ).length;
+      setFantasyWins(count);
+    });
+  }, [m.id, m.apodo]);
 
   useEffect(() => {
     supabase.from("gordies").select("anio,categoria,ganador").neq("ganador", "").then(({ data }) => {
       setPremios((data || []).filter((g) => sinInv(g.ganador).toLowerCase() === sinInv(m.apodo).toLowerCase()).sort((a, b) => b.anio - a.anio));
     });
   }, [m.apodo]);
+
+  const statsConFantasy = useMemo(
+    () => ({ ...(insS || {}), fantasy_campeon: fantasyWins }),
+    [insS, fantasyWins]
+  );
+  const totalInsignias = contarInsignias(statsConFantasy);
 
   // Resumen deportivo para el Cromo
   const cromo = useMemo(() => {
@@ -242,7 +256,7 @@ export function Perfil({ m, onClose, onSaved, esMio, editarYa }) {
                 }
               />
               {premios.length > 0 ? <Chip t={`🏆 ${premios.length} ${premios.length === 1 ? "premio" : "premios"}`} /> : null}
-              {insS && contarInsignias(insS) > 0 ? <Chip t={`🏅 ${contarInsignias(insS)} ${contarInsignias(insS) === 1 ? "insignia" : "insignias"}`} /> : null}
+              {totalInsignias > 0 ? <Chip t={`🏅 ${totalInsignias} ${totalInsignias === 1 ? "insignia" : "insignias"}`} /> : null}
             </View>
           </LinearGradient>
 
@@ -448,7 +462,7 @@ export function Perfil({ m, onClose, onSaved, esMio, editarYa }) {
               </Card>
             )}
 
-            {!edit && insS && <InsigniasCard stats={insS} />}
+            {!edit && totalInsignias > 0 && <InsigniasCard stats={statsConFantasy} />}
 
             {!edit && premios.length > 0 && (
               <Card>
@@ -550,7 +564,7 @@ export default function Grupo() {
       setRows(data);
     }
   };
-  useLive(["members"], cargar);
+  useLive(["members", "fantasy_champions"], cargar);
 
   const lista = useMemo(() => rows.filter((m) => (m.apodo + " " + m.nombre).toLowerCase().includes(q.toLowerCase())), [rows, q]);
   const sel = rows.find((m) => m.id === selId);
@@ -560,8 +574,12 @@ export default function Grupo() {
       <FlatList
         data={lista}
         keyExtractor={(m) => String(m.id)}
+        initialNumToRender={50}
+        maxToRenderPerBatch={50}
+        windowSize={21}
         contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
         ListHeaderComponent={
+
           <View>
             <Hero rows={rows} />
             <Titulo>EL GRUPO</Titulo>

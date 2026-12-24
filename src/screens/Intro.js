@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Animated,
   Image,
@@ -12,8 +12,21 @@ import {
 import { useVideoPlayer, VideoView } from "expo-video";
 
 const VIDEO_INTRO = require("../../assets/intro.mp4");
+const VIDEO_NAVIDAD = require("../../assets/navidad.mp4");
+
 const IS_WEB = Platform.OS === "web";
 const USE_NATIVE_DRIVER = !IS_WEB;
+
+// Poné true para forzarlo hoy o false para que corra solo el 24 y 25 de diciembre
+const FORZAR_NAVIDAD = false;
+
+function usarVideoNavidad() {
+  if (FORZAR_NAVIDAD) return true;
+  const now = new Date();
+  const mes = now.getMonth() + 1;
+  const dia = now.getDate();
+  return mes === 12 && (dia === 25);
+}
 
 function getWebVideoUri(asset) {
   if (typeof asset === "string") return asset;
@@ -26,6 +39,13 @@ export default function Intro({ onTerminado }) {
   const webVideoRef = useRef(null);
   const doneRef = useRef(false);
 
+  const esNavidad = usarVideoNavidad();
+  const videoSource = esNavidad ? VIDEO_NAVIDAD : VIDEO_INTRO;
+  const fallbackMs = esNavidad ? 15000 : 7000;
+
+  // En web arrancamos muteado para que el navegador permita el autoplay; en nativo con audio
+  const [muted, setMuted] = useState(IS_WEB);
+
   const finish = () => {
     if (doneRef.current) return;
     doneRef.current = true;
@@ -36,20 +56,40 @@ export default function Intro({ onTerminado }) {
     }).start(() => onTerminado && onTerminado());
   };
 
-  const player = useVideoPlayer(IS_WEB ? null : VIDEO_INTRO, (p) => {
+  const player = useVideoPlayer(IS_WEB ? null : videoSource, (p) => {
     if (!p) return;
     p.loop = false;
-    p.muted = true;
-    p.playbackRate = 1.25;
+    p.muted = muted;
+    p.playbackRate = esNavidad ? 1.0 : 1.25;
     p.play();
   });
 
+  const toggleAudio = () => {
+    const next = !muted;
+    setMuted(next);
+    if (IS_WEB && webVideoRef.current) {
+      webVideoRef.current.muted = next;
+      if (!next) {
+        const playPromise = webVideoRef.current.play?.();
+        if (playPromise && typeof playPromise.catch === "function") {
+          playPromise.catch(() => {});
+        }
+      }
+    }
+    if (!IS_WEB && player) {
+      player.muted = next;
+    }
+  };
+
   useEffect(() => {
+    doneRef.current = false;
+    fadeOut.setValue(1);
+
     if (IS_WEB) {
       const el = webVideoRef.current;
       if (el) {
-        el.muted = true;
-        el.playbackRate = 1.25;
+        el.muted = muted;
+        el.playbackRate = esNavidad ? 1.0 : 1.25;
         const playPromise = el.play?.();
         if (playPromise && typeof playPromise.catch === "function") {
           playPromise.catch((err) => {
@@ -57,11 +97,12 @@ export default function Intro({ onTerminado }) {
           });
         }
       }
-      const fallbackTimer = setTimeout(finish, 7000);
+      const fallbackTimer = setTimeout(finish, fallbackMs);
       return () => clearTimeout(fallbackTimer);
     }
 
     if (!player) return;
+    player.muted = muted;
     const subEnd = player.addListener("playToEnd", finish);
     const subStatus = player.addListener("statusChange", ({ status, error }) => {
       if (status === "error") {
@@ -69,16 +110,16 @@ export default function Intro({ onTerminado }) {
         finish();
       }
     });
-    const fallbackTimer = setTimeout(finish, 7000);
+    const fallbackTimer = setTimeout(finish, fallbackMs);
 
     return () => {
       subEnd.remove();
       subStatus.remove();
       clearTimeout(fallbackTimer);
     };
-  }, [player]);
+  }, [player, esNavidad, fallbackMs]);
 
-  const webUri = IS_WEB ? getWebVideoUri(VIDEO_INTRO) : null;
+  const webUri = IS_WEB ? getWebVideoUri(videoSource) : null;
 
   return (
     <Animated.View style={[s.container, { opacity: fadeOut }]}>
@@ -86,47 +127,68 @@ export default function Intro({ onTerminado }) {
 
       {IS_WEB ? (
         <View style={s.webStage}>
-          <video
-            ref={webVideoRef}
-            src={webUri}
-            autoPlay
-            muted
-            playsInline
-            onLoadedMetadata={() => {
-              if (webVideoRef.current) {
-                webVideoRef.current.playbackRate = 1.25;
-              }
-            }}
-            onEnded={finish}
-            onError={() => finish()}
-            style={{
-              width: "100%",
-              height: "100%",
-              maxWidth: "480px",
-              maxHeight: "92vh",
-              objectFit: "contain",
-              display: "block",
-            }}
-          />
+          <View style={s.webPhoneFrame}>
+            <video
+              key={esNavidad ? "navidad" : "intro"}
+              ref={webVideoRef}
+              src={webUri}
+              autoPlay
+              muted={muted}
+              playsInline
+              onLoadedMetadata={() => {
+                if (webVideoRef.current) {
+                  webVideoRef.current.muted = muted;
+                  webVideoRef.current.playbackRate = esNavidad ? 1.0 : 1.25;
+                }
+              }}
+              onEnded={finish}
+              onError={() => finish()}
+              style={{
+                width: "100%",
+                height: "100%",
+                objectFit: esNavidad ? "cover" : "contain",
+                display: "block",
+              }}
+            />
+          </View>
         </View>
       ) : (
-        <VideoView
-          player={player}
-          style={s.video}
-          contentFit="cover"
-          nativeControls={false}
-          surfaceType="textureView"
-        />
+        <View style={s.nativeStage}>
+          <VideoView
+            player={player}
+            style={s.video}
+            contentFit={esNavidad ? "cover" : "contain"}
+            nativeControls={false}
+            surfaceType="textureView"
+          />
+        </View>
       )}
 
-      <TouchableOpacity
-        style={s.skip}
-        onPress={finish}
-        activeOpacity={0.7}
-        hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-      >
-        <Text style={s.skipTxt}>Saltar</Text>
-      </TouchableOpacity>
+      {esNavidad && (
+        <View style={s.badge}>
+          <Text style={s.badgeTxt}>🎄 Especial Navidad</Text>
+        </View>
+      )}
+
+      <View style={s.controls}>
+        <TouchableOpacity
+          style={s.ctrlBtn}
+          onPress={toggleAudio}
+          activeOpacity={0.75}
+          hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+        >
+          <Text style={s.ctrlTxt}>{muted ? "🔇 Audio" : "🔊 Audio"}</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={s.ctrlBtn}
+          onPress={finish}
+          activeOpacity={0.75}
+          hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+        >
+          <Text style={s.ctrlTxt}>Saltar</Text>
+        </TouchableOpacity>
+      </View>
     </Animated.View>
   );
 }
@@ -146,24 +208,63 @@ const s = StyleSheet.create({
     backgroundColor: "#000",
     alignItems: "center",
     justifyContent: "center",
+    padding: 12,
+  },
+  webPhoneFrame: {
+    width: "100%",
+    maxWidth: 420,
+    height: "92vh",
+    maxHeight: 820,
+    aspectRatio: 9 / 16,
+    borderRadius: 24,
+    overflow: "hidden",
+    backgroundColor: "#000",
+  },
+  nativeStage: {
+    flex: 1,
+    width: "100%",
+    height: "100%",
+    backgroundColor: "#000",
+    alignItems: "center",
+    justifyContent: "center",
   },
   video: {
-    ...StyleSheet.absoluteFillObject,
     width: "100%",
     height: "100%",
   },
-  skip: {
+  badge: {
     position: "absolute",
     top: 24,
-    right: 20,
+    left: 20,
     zIndex: 1000,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 14,
-    backgroundColor: "rgba(0,0,0,0.55)",
+    backgroundColor: "rgba(185, 28, 28, 0.85)",
   },
-  skipTxt: {
-    color: "rgba(255,255,255,0.9)",
+  badgeTxt: {
+    color: "#fff",
+    fontSize: 12,
+    fontWeight: "800",
+  },
+  controls: {
+    position: "absolute",
+    top: 24,
+    right: 20,
+    zIndex: 1000,
+    flexDirection: "row",
+    gap: 8,
+  },
+  ctrlBtn: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 14,
+    backgroundColor: "rgba(0,0,0,0.65)",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.22)",
+  },
+  ctrlTxt: {
+    color: "rgba(255,255,255,0.95)",
     fontSize: 12,
     fontWeight: "700",
   },

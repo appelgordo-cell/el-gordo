@@ -1,8 +1,24 @@
 import React, { useEffect, useRef, useState } from "react";
-import { View, Text, Image, Pressable, Animated, Modal, Dimensions, KeyboardAvoidingView, Platform, ActivityIndicator, Easing, StyleSheet } from "react-native";
+import {
+  View,
+  Text,
+  Image,
+  Pressable,
+  Animated,
+  Modal,
+  Dimensions,
+  KeyboardAvoidingView,
+  Platform,
+  ActivityIndicator,
+  Easing,
+  StyleSheet,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { C } from "./theme";
+
+const IS_WEB = Platform.OS === "web";
+const USE_NATIVE_DRIVER = !IS_WEB;
 
 export function daysTo(b) {
   if (!b || typeof b !== "string") return null;
@@ -48,8 +64,13 @@ export function Avatar({ m, size = 48 }) {
       {m.foto_url ? (
         <Image source={{ uri: m.foto_url }} style={{ width: "100%", height: "100%" }} />
       ) : (
-        <LinearGradient colors={["#FBBF24", C.or]} style={{ width: "100%", height: "100%", alignItems: "center", justifyContent: "center" }}>
-          <Text style={{ fontWeight: "900", fontSize: size * 0.42, color: "#FFFFFF" }}>{(m.apodo || "?")[0].toUpperCase()}</Text>
+        <LinearGradient
+          colors={["#FBBF24", C.or]}
+          style={{ width: "100%", height: "100%", alignItems: "center", justifyContent: "center" }}
+        >
+          <Text style={{ fontWeight: "900", fontSize: size * 0.42, color: "#FFFFFF" }}>
+            {(m.apodo || "?")[0].toUpperCase()}
+          </Text>
         </LinearGradient>
       )}
     </View>
@@ -58,7 +79,13 @@ export function Avatar({ m, size = 48 }) {
 
 export function Card({ children, onPress, style, bg, noPad = false }) {
   const s = useRef(new Animated.Value(1)).current;
-  const to = (v) => Animated.spring(s, { toValue: v, useNativeDriver: true, speed: 45, bounciness: 5 }).start();
+  const to = (v) =>
+    Animated.spring(s, {
+      toValue: v,
+      useNativeDriver: USE_NATIVE_DRIVER,
+      speed: 45,
+      bounciness: 5,
+    }).start();
   const flat = StyleSheet.flatten(style) || {};
   const { marginBottom = 12, marginTop, marginHorizontal, flex, ...innerStyle } = flat;
 
@@ -95,7 +122,14 @@ export function Btn({ title, onPress, secondary, small, disabled, loading, dange
   const s = useRef(new Animated.Value(1)).current;
   const isOff = disabled || loading;
   const to = (v) => {
-    if (!isOff) Animated.spring(s, { toValue: v, useNativeDriver: true, speed: 50, bounciness: 6 }).start();
+    if (!isOff) {
+      Animated.spring(s, {
+        toValue: v,
+        useNativeDriver: USE_NATIVE_DRIVER,
+        speed: 50,
+        bounciness: 6,
+      }).start();
+    }
   };
 
   const pad = {
@@ -151,8 +185,13 @@ export function Barra({ pct, h = 10 }) {
     const loop = Animated.loop(
       Animated.sequence([
         Animated.delay(1800),
-        Animated.timing(shine, { toValue: 1, duration: 950, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
-        Animated.timing(shine, { toValue: 0, duration: 0, useNativeDriver: true }),
+        Animated.timing(shine, {
+          toValue: 1,
+          duration: 950,
+          easing: Easing.inOut(Easing.ease),
+          useNativeDriver: USE_NATIVE_DRIVER,
+        }),
+        Animated.timing(shine, { toValue: 0, duration: 0, useNativeDriver: USE_NATIVE_DRIVER }),
       ])
     );
     loop.start();
@@ -161,7 +200,14 @@ export function Barra({ pct, h = 10 }) {
 
   return (
     <View style={{ height: h, borderRadius: h / 2, backgroundColor: C.soft, overflow: "hidden" }}>
-      <Animated.View style={{ height: "100%", borderRadius: h / 2, width: v.interpolate({ inputRange: [0, 1], outputRange: ["0%", "100%"] }), overflow: "hidden" }}>
+      <Animated.View
+        style={{
+          height: "100%",
+          borderRadius: h / 2,
+          width: v.interpolate({ inputRange: [0, 1], outputRange: ["0%", "100%"] }),
+          overflow: "hidden",
+        }}
+      >
         <LinearGradient colors={["#F59E0B", C.or]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ flex: 1 }} />
         <Animated.View
           pointerEvents="none"
@@ -190,7 +236,7 @@ export function Appear({ i = 0, children }) {
       delay: Math.min(i, 7) * 45,
       friction: 8,
       tension: 65,
-      useNativeDriver: true,
+      useNativeDriver: USE_NATIVE_DRIVER,
     }).start();
   }, []);
 
@@ -215,8 +261,8 @@ export function Pulso({ children, active = true }) {
     if (!active) return;
     const loop = Animated.loop(
       Animated.sequence([
-        Animated.timing(s, { toValue: 1.09, duration: 850, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
-        Animated.timing(s, { toValue: 1, duration: 850, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
+        Animated.timing(s, { toValue: 1.09, duration: 850, easing: Easing.inOut(Easing.ease), useNativeDriver: USE_NATIVE_DRIVER }),
+        Animated.timing(s, { toValue: 1, duration: 850, easing: Easing.inOut(Easing.ease), useNativeDriver: USE_NATIVE_DRIVER }),
       ])
     );
     loop.start();
@@ -243,7 +289,12 @@ export function Confetti({ show, onEnd }) {
     if (!show) return;
     ps.forEach((p) => {
       p.v.setValue(0);
-      Animated.timing(p.v, { toValue: 1, duration: p.t, delay: p.d, useNativeDriver: true }).start();
+      Animated.timing(p.v, {
+        toValue: 1,
+        duration: p.t,
+        delay: p.d,
+        useNativeDriver: USE_NATIVE_DRIVER,
+      }).start();
     });
     const id = setTimeout(() => onEnd && onEnd(), 3500);
     return () => clearTimeout(id);
@@ -275,10 +326,84 @@ export function Confetti({ show, onEnd }) {
   );
 }
 
-export function Pantalla({ titulo, onClose, children }) {
-  return (
-    <Modal visible animationType="slide" onRequestClose={onClose}>
-      <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={["top", "bottom"]}>
+export function Pantalla({ titulo, onClose, onBack, onCerrar, children }) {
+  const cerrar = onClose || onBack || onCerrar;
+
+  const handleClose = (e) => {
+    if (e && typeof e.stopPropagation === "function") {
+      e.stopPropagation();
+    }
+    if (typeof cerrar === "function") {
+      cerrar();
+    }
+  };
+
+  const header = (
+    <View
+      style={{
+        flexDirection: "row",
+        alignItems: "center",
+        paddingHorizontal: 16,
+        paddingVertical: 12,
+        gap: 12,
+        backgroundColor: C.card,
+        borderBottomWidth: 1,
+        borderBottomColor: C.ln,
+        position: "relative",
+        zIndex: 100,
+      }}
+    >
+      <Pressable
+        onPress={handleClose}
+        accessibilityRole="button"
+        style={({ pressed }) => ({
+          paddingVertical: 8,
+          paddingHorizontal: 14,
+          backgroundColor: pressed ? C.ln : C.soft,
+          borderRadius: 10,
+          borderWidth: 1,
+          borderColor: C.ln,
+          cursor: IS_WEB ? "pointer" : undefined,
+        })}
+      >
+        <Text style={{ fontSize: 14, fontWeight: "700", color: C.ink }}>‹ Volver</Text>
+      </Pressable>
+      <View style={{ flex: 1 }}>
+        <Text numberOfLines={1} style={{ fontSize: 18, fontWeight: "800", color: C.ink }}>
+          {titulo}
+        </Text>
+      </View>
+    </View>
+  );
+
+  const contenido = (
+    <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }} edges={["top", "bottom"]}>
+      {header}
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+        {children}
+      </KeyboardAvoidingView>
+    </SafeAreaView>
+  );
+
+  if (IS_WEB) {
+    return (
+      <View
+        onClick={(e) => {
+          const target = e?.target;
+          if (target && typeof target.closest === "function" && target.closest('[data-volver-pantalla="true"]')) {
+            handleClose(e);
+          }
+        }}
+        style={{
+          position: "fixed",
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          zIndex: 9999,
+          backgroundColor: C.bg,
+        }}
+      >
         <View
           style={{
             flexDirection: "row",
@@ -289,22 +414,27 @@ export function Pantalla({ titulo, onClose, children }) {
             backgroundColor: C.card,
             borderBottomWidth: 1,
             borderBottomColor: C.ln,
+            position: "relative",
+            zIndex: 100,
           }}
         >
-          <Pressable
-            onPress={onClose}
-            hitSlop={14}
+          <button
+            type="button"
+            data-volver-pantalla="true"
+            onClick={handleClose}
             style={{
-              paddingVertical: 6,
-              paddingHorizontal: 12,
+              padding: "8px 14px",
               backgroundColor: C.soft,
+              color: C.ink,
               borderRadius: 10,
-              borderWidth: 1,
-              borderColor: C.ln,
+              border: `1px solid ${C.ln}`,
+              fontSize: 14,
+              fontWeight: 700,
+              cursor: "pointer",
             }}
           >
-            <Text style={{ fontSize: 14, fontWeight: "700", color: C.ink }}>‹ Volver</Text>
-          </Pressable>
+            ‹ Volver
+          </button>
           <View style={{ flex: 1 }}>
             <Text numberOfLines={1} style={{ fontSize: 18, fontWeight: "800", color: C.ink }}>
               {titulo}
@@ -314,10 +444,17 @@ export function Pantalla({ titulo, onClose, children }) {
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
           {children}
         </KeyboardAvoidingView>
-      </SafeAreaView>
+      </View>
+    );
+  }
+
+  return (
+    <Modal visible animationType="slide" transparent={false} onRequestClose={handleClose}>
+      {contenido}
     </Modal>
   );
 }
+
 
 export function Contador({ valor, decimales = 0, style }) {
   const target = Number(valor) || 0;
@@ -342,12 +479,23 @@ export function Contador({ valor, decimales = 0, style }) {
 export function Campana({ size = 26 }) {
   const r = useRef(new Animated.Value(0)).current;
   useEffect(() => {
-    const t = (to, d) => Animated.timing(r, { toValue: to, duration: d, useNativeDriver: true });
-    const loop = Animated.loop(Animated.sequence([t(1, 120), t(-1, 240), t(1, 240), t(0, 120), Animated.delay(2400)]));
+    const t = (to, d) => Animated.timing(r, { toValue: to, duration: d, useNativeDriver: USE_NATIVE_DRIVER });
+    const loop = Animated.loop(
+      Animated.sequence([t(1, 120), t(-1, 240), t(1, 240), t(0, 120), Animated.delay(2400)])
+    );
     loop.start();
     return () => loop.stop();
   }, []);
-  return <Animated.Text style={{ fontSize: size, transform: [{ rotate: r.interpolate({ inputRange: [-1, 1], outputRange: ["-16deg", "16deg"] }) }] }}>🔔</Animated.Text>;
+  return (
+    <Animated.Text
+      style={{
+        fontSize: size,
+        transform: [{ rotate: r.interpolate({ inputRange: [-1, 1], outputRange: ["-16deg", "16deg"] }) }],
+      }}
+    >
+      🔔
+    </Animated.Text>
+  );
 }
 
 export function SeccionBanner({ source, badge, subtitulo, right }) {
@@ -367,14 +515,7 @@ export function SeccionBanner({ source, badge, subtitulo, right }) {
         position: "relative",
       }}
     >
-      <Image
-        source={source}
-        resizeMode="cover"
-        style={{
-          width: "100%",
-          height: "100%",
-        }}
-      />
+      <Image source={source} resizeMode="cover" style={{ width: "100%", height: "100%" }} />
 
       {badge ? (
         <View
@@ -390,17 +531,11 @@ export function SeccionBanner({ source, badge, subtitulo, right }) {
             borderColor: "#FACC15",
           }}
         >
-          <Text style={{ color: "#FDE68A", fontWeight: "900", fontSize: 11 }}>
-            {badge}
-          </Text>
+          <Text style={{ color: "#FDE68A", fontWeight: "900", fontSize: 11 }}>{badge}</Text>
         </View>
       ) : null}
 
-      {right ? (
-        <View style={{ position: "absolute", top: 10, right: 10 }}>
-          {right}
-        </View>
-      ) : null}
+      {right ? <View style={{ position: "absolute", top: 10, right: 10 }}>{right}</View> : null}
 
       {subtitulo ? (
         <View

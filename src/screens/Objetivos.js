@@ -5,7 +5,7 @@ import { supabase } from "../supabase";
 import { useLive } from "../live";
 import { C, F } from "../theme";
 import { useApp } from "../ctx";
-import { Card, Avatar, Btn, Appear, Titulo, Barra, Confetti, Pantalla, SeccionBanner} from "../ui";
+import { Card, Avatar, Btn, Appear, Titulo, Barra, Confetti, Pantalla, SeccionBanner } from "../ui";
 import { Chip } from "../nom";
 import { sumaDias, diasHasta, fechaValida, plazoTxt, hoy } from "../util";
 import { tap, exito } from "../haptics";
@@ -17,7 +17,12 @@ function Detalle({ o, total, res, members, yo, sumar, saving, borrar, onClose, o
   const ind = o.tipo === "individual";
 
   const cargarH = useCallback(async () => {
-    const { data } = await supabase.from("aportes").select("*").eq("objetivo_id", o.id).order("creado", { ascending: false }).limit(12);
+    const { data } = await supabase
+      .from("aportes")
+      .select("*")
+      .eq("objetivo_id", o.id)
+      .order("creado", { ascending: false })
+      .limit(12);
     setHist(data || []);
   }, [o.id]);
 
@@ -26,7 +31,9 @@ function Detalle({ o, total, res, members, yo, sumar, saving, borrar, onClose, o
   }, [total, cargarH]);
 
   const mp = (id) => members.find((m) => m.id === id);
-  const rank = res.filter((r) => r.objetivo_id === o.id).sort((a, b) => Number(b.total) - Number(a.total));
+  const rank = res
+    .filter((r) => r.objetivo_id === o.id && Number(r.total) > 0)
+    .sort((a, b) => Number(b.total) - Number(a.total));
   const max = rank.length ? Number(rank[0].total) : 1;
 
   const deshacer = async () => {
@@ -109,6 +116,7 @@ function Detalle({ o, total, res, members, yo, sumar, saving, borrar, onClose, o
             <TextInput
               value={nota}
               onChangeText={setNota}
+              placeholder="Nota (opcional)"
               placeholderTextColor={C.mut}
               style={{
                 height: 50,
@@ -122,7 +130,7 @@ function Detalle({ o, total, res, members, yo, sumar, saving, borrar, onClose, o
               }}
             />
             <Btn
-              title="Registrar uno del grupo"
+              title={`Registrar uno del grupo (${yo ? yo.apodo : "elegí quién sos"})`}
               loading={saving}
               onPress={() => {
                 sumar(o, 1, nota);
@@ -132,29 +140,29 @@ function Detalle({ o, total, res, members, yo, sumar, saving, borrar, onClose, o
           </View>
         )}
 
-        {ind && (
-          <>
-            <Titulo size={22}>APORTES</Titulo>
-            {rank.length === 0 && <Text style={{ color: C.mut, marginBottom: 10 }}>Todavía nadie sumó.</Text>}
-            {rank.map((r, i) => (
-              <View key={r.member_id} style={{ flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 10 }}>
-                <Text style={{ width: 26, fontSize: 18 }}>{["🥇", "🥈", "🥉"][i] || i + 1 + "."}</Text>
-                <Avatar m={mp(r.member_id)} size={36} />
-                <View style={{ flex: 1 }}>
-                  <Text style={{ fontWeight: "800", color: C.ink }}>{mp(r.member_id)?.apodo || "—"}</Text>
-                  <Barra pct={Number(r.total) / max} h={10} />
-                </View>
-                <Text style={{ fontWeight: "900", fontSize: 16, color: C.ink }}>{Number(r.total)}</Text>
-              </View>
-            ))}
-          </>
-        )}
+        <Titulo size={22}>APORTES</Titulo>
+        {rank.length === 0 && <Text style={{ color: C.mut, marginBottom: 10 }}>Todavía nadie sumó.</Text>}
+        {rank.map((r, i) => (
+          <View key={r.member_id} style={{ flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 10 }}>
+            <Text style={{ width: 26, fontSize: 18 }}>{["🥇", "🥈", "🥉"][i] || i + 1 + "."}</Text>
+            <Avatar m={mp(r.member_id)} size={36} />
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontWeight: "800", color: C.ink }}>{mp(r.member_id)?.apodo || "—"}</Text>
+              <Barra pct={Number(r.total) / max} h={10} />
+            </View>
+            <Text style={{ fontWeight: "900", fontSize: 16, color: C.ink }}>
+              {Number(r.total)} {o.unidad}
+            </Text>
+          </View>
+        ))}
 
         <Titulo size={22}>ÚLTIMOS</Titulo>
         {hist.length === 0 && <Text style={{ color: C.mut }}>Sin movimientos recientes.</Text>}
         {hist.map((h) => (
           <Text key={h.id} style={{ color: C.ink, marginBottom: 5 }}>
-            - <Text style={{ fontWeight: "800" }}>{mp(h.member_id)?.apodo || "?"}</Text> +{Number(h.cantidad)} {h.nota ? "· " + h.nota : ""}{" "}
+            - <Text style={{ fontWeight: "800" }}>{mp(h.member_id)?.apodo || "?"}</Text> +{Number(h.cantidad)}{" "}
+            {o.unidad ? o.unidad + " " : ""}
+            {h.nota ? "· " + h.nota : ""}{" "}
             <Text style={{ color: C.mut }}>({new Date(h.creado).toLocaleDateString()})</Text>
           </Text>
         ))}
@@ -212,9 +220,10 @@ function Nuevo({ onClose, onOk, saving }) {
             onChangeText={(t) => {
               const clean = t.trim();
               if (!clean) return s("emoji")("");
-              const segs = typeof Intl !== "undefined" && Intl.Segmenter
-                ? [...new Intl.Segmenter().segment(clean)].map((x) => x.segment)
-                : [...clean];
+              const segs =
+                typeof Intl !== "undefined" && Intl.Segmenter
+                  ? [...new Intl.Segmenter().segment(clean)].map((x) => x.segment)
+                  : [...clean];
               s("emoji")(segs[segs.length - 1] || "");
             }}
             placeholder="🎯"
@@ -249,7 +258,7 @@ function Nuevo({ onClose, onOk, saving }) {
           />
         </View>
 
-        <Campo label="Unidad"  value={f.unidad} onChangeText={s("unidad")} />
+        <Campo label="Unidad" value={f.unidad} onChangeText={s("unidad")} />
         <Campo label="Meta" value={f.meta} onChangeText={s("meta")} keyboardType="numeric" />
 
         <Text style={{ fontSize: 13, fontWeight: "800", color: C.mut, marginTop: 4, marginBottom: 6 }}>¿Cómo se suma?</Text>
@@ -293,12 +302,17 @@ export default function Objetivos() {
       supabase.from("objetivos").select("*").order("id"),
       supabase.from("aportes_resumen").select("*"),
     ]);
-    if (!a.error) setObs(a.data);
-    if (!b.error) setRes(b.data);
+    if (!a.error) setObs(a.data || []);
+    if (!b.error) setRes(b.data || []);
   }, []);
   useLive(["aportes", "objetivos"], cargar);
 
-  const total = (o) => res.filter((r) => r.objetivo_id === o.id).reduce((s, r) => s + Number(r.total), 0);
+  const mp = (id) => members.find((m) => m.id === id);
+  const aportesDe = (o) =>
+    res
+      .filter((r) => r.objetivo_id === o.id && Number(r.total) > 0)
+      .sort((a, b) => Number(b.total) - Number(a.total));
+  const total = (o) => aportesDe(o).reduce((acc, r) => acc + Number(r.total), 0);
   const sel = obs.find((o) => o.id === selId);
 
   async function sumar(o, n, nota) {
@@ -307,7 +321,12 @@ export default function Objetivos() {
     setSaving(true);
     try {
       const antes = total(o);
-      const { error } = await supabase.from("aportes").insert({ objetivo_id: o.id, member_id: yo.id, cantidad: n, nota: nota || "" });
+      const { error } = await supabase.from("aportes").insert({
+        objetivo_id: o.id,
+        member_id: yo.id,
+        cantidad: n,
+        nota: nota || "",
+      });
       if (error) return Alert.alert("Error", error.message);
       exito();
       if (antes < o.meta && antes + n >= o.meta) setConf(true);
@@ -333,7 +352,8 @@ export default function Objetivos() {
         </View>
         {obs.length === 0 && <Text style={{ color: C.mut }}>Creá el primero</Text>}
         {obs.map((o, i) => {
-          const t = total(o);
+          const porPersona = aportesDe(o);
+          const t = porPersona.reduce((acc, r) => acc + Number(r.total), 0);
           const pct = o.meta > 0 ? Math.round((t / o.meta) * 100) : 0;
           return (
             <Appear key={o.id} i={i}>
@@ -355,7 +375,33 @@ export default function Objetivos() {
                 <Text style={{ marginTop: 6, fontWeight: "700", color: C.ink }}>
                   {t} / {o.meta} {o.unidad}
                 </Text>
-                {o.fecha_limite ? <Text style={{ color: C.mut, marginTop: 2 }}>{plazoTxt(o, t)}</Text> : null}
+
+                {porPersona.length > 0 && (
+                  <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 8 }}>
+                    {porPersona.map((r) => {
+                      const apodo = mp(r.member_id)?.apodo || "—";
+                      return (
+                        <View
+                          key={r.member_id}
+                          style={{
+                            backgroundColor: C.soft,
+                            borderWidth: 1,
+                            borderColor: C.ln,
+                            borderRadius: 999,
+                            paddingHorizontal: 10,
+                            paddingVertical: 4,
+                          }}
+                        >
+                          <Text style={{ fontSize: 12, fontWeight: "700", color: C.ink }}>
+                            {apodo}: {Number(r.total)} {o.unidad}
+                          </Text>
+                        </View>
+                      );
+                    })}
+                  </View>
+                )}
+
+                {o.fecha_limite ? <Text style={{ color: C.mut, marginTop: 6 }}>{plazoTxt(o, t)}</Text> : null}
               </Card>
             </Appear>
           );

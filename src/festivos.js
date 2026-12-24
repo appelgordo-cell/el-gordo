@@ -21,7 +21,7 @@ export function getFestivoActivo(members = []) {
   const m = d.getMonth() + 1;
   const n = d.getDate();
 
-  if (m === 12 && n >= 20 && n <= 26) return { tipo: "navidad" };
+  if (m === 12 && n >= 24 && n <= 25) return { tipo: "navidad" };
   if ((m === 12 && n >= 30) || (m === 1 && n <= 3)) return { tipo: "anio" };
   if (m === 8 && n === 29) return { tipo: "aniversario" };
   if (m === 7 && n === 20) return { tipo: "amigo" };

@@ -22,6 +22,7 @@ export const INSIGNIAS = [
   { k: "premios", nombre: "Premiado", icono: "🏆", campo: "premios", niveles: [15, 50, 100], etiqueta: "premios de Les Gordies" },
   { k: "torneos", nombre: "Competidor", icono: "🏟️", campo: "torneos_jugados", niveles: [10, 25, 50], etiqueta: "torneos jugados" },
   { k: "campeon", nombre: "Campeón", icono: "👑", campo: "torneos_ganados", niveles: [1, 5, 10], etiqueta: "torneos ganados", et1: "torneo ganado" },
+  { k: "fantasy_campeon", nombre: "Campeón Fantasy", icono: "🏴󠁧󠁢󠁥󠁮󠁧󠁿", campo: "fantasy_campeon", niveles: [1, 3, 5], etiqueta: "títulos de Fantasy", et1: "título de Fantasy" },
 ];
 
 export const SECRETA = { k: "secreta", nombre: "El Toro Secreto", icono: "🐂", nivel: 4 };
